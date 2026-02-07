@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkHub - Your Bio Link Platform</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #FF6B35;
+            --secondary: #F7931E;
+            --dark: #1a1a2e;
+            --darker: #0f0f1e;
+            --light: #f8f9fa;
+            --accent: #00d4ff;
+            --gradient: linear-gradient(135deg, #FF6B35 0%, #F7931E 50%, #00d4ff 100%);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--darker);
+            color: var(--light);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .gradient-text {
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .btn {
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-family: 'Outfit', sans-serif;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: var(--gradient);
+            color: white;
+            box-shadow: 0 4px 20px rgba(255, 107, 53, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(255, 107, 53, 0.6);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--light);
+            border: 2px solid var(--primary);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: rgba(248, 249, 250, 0.8);
+            font-weight: 500;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 1rem;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 107, 53, 0.3);
+            border-radius: 15px;
+            color: var(--light);
+            font-size: 1rem;
+            transition: all 0.3s;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 2rem;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 107, 53, 0.2);
+        }
+
+        .link-item {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1rem;
+            border-radius: 15px;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border: 1px solid rgba(255, 107, 53, 0.2);
+        }
+
+        .delete-btn {
+            background: rgba(255, 0, 0, 0.2);
+            border: none;
+            color: #ff4444;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .preview {
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--gradient);
+            margin: 0 auto 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 1.5rem;
+            border-radius: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 107, 53, 0.2);
+        }
+
+        .stat-card h3 {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: var(--dark);
+            padding: 2rem;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            border: 2px solid var(--primary);
+        }
+
+        .error {
+            color: #ff4444;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .success {
+            color: #44ff44;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        @media (max-width: 768px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // API Configuration
+        const API_URL = 'http://localhost:3001/api';
+
+        // API Helper
+        const api = {
+            async request(endpoint, options = {}) {
+                const token = localStorage.getItem('token');
+                const headers = {
+                    'Content-Type': 'application/json',
+                    ...(token && { Authorization: `Bearer ${token}` }),
+                    ...options.headers
+                };
+
+                const response = await fetch(`${API_URL}${endpoint}`, {
+                    ...options,
+                    headers
+                });
+
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Something went wrong');
+                }
+
+                return data;
+            },
+
+            auth: {
+                register: (data) => api.request('/auth/register', {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                }),
+                login: (data) => api.request('/auth/login', {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                }),
+                getMe: () => api.request('/auth/me')
+            },
+
+            profile: {
+                update: (data) => api.request('/profile', {
+                    method: 'PUT',
+                    body: JSON.stringify(data)
+                }),
+                getPublic: (username) => api.request(`/profile/${username}`)
+            },
+
+            links: {
+                getAll: () => api.request('/links'),
+                create: (data) => api.request('/links', {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                }),
+                update: (id, data) => api.request(`/links/${id}`, {
+                    method: 'PUT',
+                    body: JSON.stringify(data)
+                }),
+                delete: (id) => api.request(`/links/${id}`, {
+                    method: 'DELETE'
+                })
+            },
+
+            analytics: {
+                get: (period = '7days') => api.request(`/analytics?period=${period}`)
+            }
+        };
+
+        // Login Component
+        function LoginForm({ onSuccess, onSwitchToRegister }) {
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setError('');
+                setLoading(true);
+
+                try {
+                    const response = await api.auth.login({ email, password });
+                    localStorage.setItem('token', response.token);
+                    onSuccess(response.user);
+                } catch (err) {
+                    setError(err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="modal-content">
+                    <h2>Welcome Back</h2>
+                    <form onSubmit={handleSubmit}>
+                        <div className="form-group">
+                            <label>Email</label>
+                            <input
+                                type="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                            />
+                        </div>
+                        <div className="form-group">
+                            <label>Password</label>
+                            <input
+                                type="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                required
+                            />
+                        </div>
+                        {error && <div className="error">{error}</div>}
+                        <button type="submit" className="btn btn-primary" disabled={loading} style={{width: '100%', marginTop: '1rem'}}>
+                            {loading ? 'Logging in...' : 'Login'}
+                        </button>
+                    </form>
+                    <p style={{textAlign: 'center', marginTop: '1rem'}}>
+                        Don't have an account? 
+                        <a href="#" onClick={onSwitchToRegister} style={{color: 'var(--primary)', marginLeft: '0.5rem'}}>
+                            Sign up
+                        </a>
+                    </p>
+                </div>
+            );
+        }
+
+        // Register Component
+        function RegisterForm({ onSuccess, onSwitchToLogin }) {
+            const [username, setUsername] = useState('');
+            const [email, setEmail] = useState('');
+            const [password, setPassword] = useState('');
+            const [error, setError] = useState('');
+            const [loading, setLoading] = useState(false);
+
+            const handleSubmit = async (e) => {
+                e.preventDefault();
+                setError('');
+                setLoading(true);
+
+                try {
+                    const response = await api.auth.register({ username, email, password });
+                    localStorage.setItem('token', response.token);
+                    onSuccess(response.user);
+                } catch (err) {
+                    setError(err.message);
+                } finally {
+                    setLoading(false);
+                }
+            };
+
+            return (
+                <div className="modal-content">
+                    <h2>Create Account</h2>
+                    <form onSubmit={handleSubmit}>
+                        <div className="form-group">
+                            <label>Username</label>
+                            <input
+                                type="text"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value)}
+                                pattern="[a-zA-Z0-9_]+"
+                                required
+                            />
+                        </div>
+                        <div className="form-group">
+                            <label>Email</label>
+                            <input
+                                type="email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                required
+                            />
+                        </div>
+                        <div className="form-group">
+                            <label>Password</label>
+                            <input
+                                type="password"
+                                value={password}
+                                onChange={(e) => setPassword(e.target.value)}
+                                minLength="6"
+                                required
+                            />
+                        </div>
+                        {error && <div className="error">{error}</div>}
+                        <button type="submit" className="btn btn-primary" disabled={loading} style={{width: '100%', marginTop: '1rem'}}>
+                            {loading ? 'Creating account...' : 'Create Account'}
+                        </button>
+                    </form>
+                    <p style={{textAlign: 'center', marginTop: '1rem'}}>
+                        Already have an account? 
+                        <a href="#" onClick={onSwitchToLogin} style={{color: 'var(--primary)', marginLeft: '0.5rem'}}>
+                            Login
+                        </a>
+                    </p>
+                </div>
+            );
+        }
+
+        // Dashboard Component
+        function Dashboard({ user, onLogout }) {
+            const [displayName, setDisplayName] = useState(user.display_name || '');
+            const [bio, setBio] = useState(user.bio || '');
+            const [theme, setTheme] = useState(user.theme || 'orange');
+            const [links, setLinks] = useState([]);
+            const [newLinkTitle, setNewLinkTitle] = useState('');
+            const [newLinkUrl, setNewLinkUrl] = useState('');
+            const [analytics, setAnalytics] = useState(null);
+            const [message, setMessage] = useState('');
+
+            useEffect(() => {
+                loadLinks();
+                loadAnalytics();
+            }, []);
+
+            useEffect(() => {
+                const saveProfile = async () => {
+                    try {
+                        await api.profile.update({ display_name: displayName, bio, theme });
+                    } catch (err) {
+                        console.error('Error saving profile:', err);
+                    }
+                };
+
+                const debounce = setTimeout(saveProfile, 1000);
+                return () => clearTimeout(debounce);
+            }, [displayName, bio, theme]);
+
+            const loadLinks = async () => {
+                try {
+                    const data = await api.links.getAll();
+                    setLinks(data);
+                } catch (err) {
+                    console.error('Error loading links:', err);
+                }
+            };
+
+            const loadAnalytics = async () => {
+                try {
+                    const data = await api.analytics.get('7days');
+                    setAnalytics(data);
+                } catch (err) {
+                    console.error('Error loading analytics:', err);
+                }
+            };
+
+            const handleAddLink = async (e) => {
+                e.preventDefault();
+                try {
+                    await api.links.create({ title: newLinkTitle, url: newLinkUrl });
+                    setNewLinkTitle('');
+                    setNewLinkUrl('');
+                    loadLinks();
+                    setMessage('Link added successfully!');
+                    setTimeout(() => setMessage(''), 3000);
+                } catch (err) {
+                    console.error('Error adding link:', err);
+                }
+            };
+
+            const handleDeleteLink = async (id) => {
+                try {
+                    await api.links.delete(id);
+                    loadLinks();
+                } catch (err) {
+                    console.error('Error deleting link:', err);
+                }
+            };
+
+            return (
+                <div className="container">
+                    <div style={{display: 'flex', justifyContent: 'space-between', marginBottom: '2rem'}}>
+                        <h1>Dashboard</h1>
+                        <button className="btn btn-secondary" onClick={onLogout}>Logout</button>
+                    </div>
+
+                    {analytics && (
+                        <div className="stats-grid">
+                            <div className="stat-card">
+                                <h3>{analytics.total_views}</h3>
+                                <p>Profile Views</p>
+                            </div>
+                            <div className="stat-card">
+                                <h3>{analytics.total_clicks}</h3>
+                                <p>Link Clicks</p>
+                            </div>
+                            <div className="stat-card">
+                                <h3>{links.length}</h3>
+                                <p>Total Links</p>
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="dashboard">
+                        <div className="card">
+                            <h2>Profile Settings</h2>
+                            <div className="form-group">
+                                <label>Display Name</label>
+                                <input
+                                    type="text"
+                                    value={displayName}
+                                    onChange={(e) => setDisplayName(e.target.value)}
+                                    placeholder="Your Name"
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>Bio</label>
+                                <textarea
+                                    value={bio}
+                                    onChange={(e) => setBio(e.target.value)}
+                                    placeholder="Tell people about yourself"
+                                    rows="3"
+                                />
+                            </div>
+
+                            <h3 style={{marginTop: '2rem'}}>Your Links</h3>
+                            <div>
+                                {links.map(link => (
+                                    <div key={link.id} className="link-item">
+                                        <div>
+                                            <strong>{link.title}</strong><br />
+                                            <small style={{color: 'rgba(248, 249, 250, 0.5)'}}>{link.url}</small>
+                                        </div>
+                                        <button className="delete-btn" onClick={() => handleDeleteLink(link.id)}>
+                                            Delete
+                                        </button>
+                                    </div>
+                                ))}
+                            </div>
+
+                            <form onSubmit={handleAddLink} style={{marginTop: '1rem'}}>
+                                <div className="form-group">
+                                    <label>Add New Link</label>
+                                    <input
+                                        type="text"
+                                        value={newLinkTitle}
+                                        onChange={(e) => setNewLinkTitle(e.target.value)}
+                                        placeholder="Link Title"
+                                        style={{marginBottom: '0.5rem'}}
+                                    />
+                                    <input
+                                        type="url"
+                                        value={newLinkUrl}
+                                        onChange={(e) => setNewLinkUrl(e.target.value)}
+                                        placeholder="https://..."
+                                    />
+                                </div>
+                                <button type="submit" className="btn btn-primary" style={{width: '100%'}}>
+                                    Add Link
+                                </button>
+                            </form>
+                            {message && <div className="success">{message}</div>}
+                        </div>
+
+                        <div className="card preview">
+                            <div className="avatar">👤</div>
+                            <h2>{displayName || 'Your Name'}</h2>
+                            <p style={{color: 'rgba(248, 249, 250, 0.7)', marginBottom: '2rem'}}>
+                                {bio || 'Your bio will appear here'}
+                            </p>
+                            <p style={{color: 'rgba(248, 249, 250, 0.5)', fontFamily: 'Space Mono, monospace'}}>
+                                linkhub.io/{user.username}
+                            </p>
+                            <div style={{marginTop: '2rem'}}>
+                                {links.filter(l => l.is_active).map(link => (
+                                    <a
+                                        key={link.id}
+                                        href={link.url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="btn btn-secondary"
+                                        style={{width: '100%', marginBottom: '1rem', display: 'block'}}
+                                    >
+                                        {link.title}
+                                    </a>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        // Main App Component
+        function App() {
+            const [user, setUser] = useState(null);
+            const [showLogin, setShowLogin] = useState(false);
+            const [showRegister, setShowRegister] = useState(false);
+            const [loading, setLoading] = useState(true);
+
+            useEffect(() => {
+                checkAuth();
+            }, []);
+
+            const checkAuth = async () => {
+                const token = localStorage.getItem('token');
+                if (token) {
+                    try {
+                        const userData = await api.auth.getMe();
+                        setUser(userData);
+                    } catch (err) {
+                        localStorage.removeItem('token');
+                    }
+                }
+                setLoading(false);
+            };
+
+            const handleLogin = (userData) => {
+                setUser(userData);
+                setShowLogin(false);
+            };
+
+            const handleRegister = (userData) => {
+                setUser(userData);
+                setShowRegister(false);
+            };
+
+            const handleLogout = () => {
+                localStorage.removeItem('token');
+                setUser(null);
+            };
+
+            if (loading) {
+                return <div className="container"><h1>Loading...</h1></div>;
+            }
+
+            if (user) {
+                return <Dashboard user={user} onLogout={handleLogout} />;
+            }
+
+            return (
+                <>
+                    <div className="hero">
+                        <h1>
+                            Everything You Want<br />
+                            in <span className="gradient-text">One Place</span>
+                        </h1>
+                        <p style={{fontSize: '1.2rem', marginBottom: '2rem', color: 'rgba(248, 249, 250, 0.8)'}}>
+                            Create stunning, customizable bio pages with real database backend
+                        </p>
+                        <div style={{display: 'flex', gap: '1rem', justifyContent: 'center'}}>
+                            <button className="btn btn-primary" onClick={() => setShowRegister(true)}>
+                                Get Started
+                            </button>
+                            <button className="btn btn-secondary" onClick={() => setShowLogin(true)}>
+                                Login
+                            </button>
+                        </div>
+                    </div>
+
+                    {showLogin && (
+                        <div className="modal">
+                            <LoginForm
+                                onSuccess={handleLogin}
+                                onSwitchToRegister={() => {
+                                    setShowLogin(false);
+                                    setShowRegister(true);
+                                }}
+                            />
+                        </div>
+                    )}
+
+                    {showRegister && (
+                        <div className="modal">
+                            <RegisterForm
+                                onSuccess={handleRegister}
+                                onSwitchToLogin={() => {
+                                    setShowRegister(false);
+                                    setShowLogin(true);
+                                }}
+                            />
+                        </div>
+                    )}
+                </>
+            );
+        }
+
+        // Render App
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
